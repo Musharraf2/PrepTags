@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepTags — LeetCode Company Insights</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="resources/icon.png" alt="PrepTags" class="brand-icon">
+      <div>
+        <div class="brand-title">PrepTags</div>
+        <div class="brand-sub" id="statusText">Loading companies...</div>
+      </div>
+    </div>
+    <button id="backBtn" class="back-btn" type="button" hidden>← Companies</button>
+  </header>
+
+  <main id="companyView" class="view">
+    <div class="search-wrap">
+      <input id="companySearch" type="text" class="search-input" placeholder="Search 1,073 companies (e.g. Google, Amazon)..." autocomplete="off">
+    </div>
+    <div id="companyList" class="list"></div>
+  </main>
+
+  <main id="problemView" class="view" hidden>
+    <div class="company-bar">
+      <span id="selectedCompanyName" class="company-name"></span>
+      <button id="randomProblemBtn" class="random-btn" type="button">Random</button>
+    </div>
+    <div class="search-wrap">
+      <input id="problemSearch" type="text" class="search-input" placeholder="Filter problems..." autocomplete="off">
+    </div>
+    <div class="filters">
+      <div class="pill-group" id="diffFilters">
+        <button type="button" class="pill active" data-val="All">All</button>
+        <button type="button" class="pill" data-val="Easy">Easy</button>
+        <button type="button" class="pill" data-val="Medium">Medium</button>
+        <button type="button" class="pill" data-val="Hard">Hard</button>
+      </div>
+      <div class="pill-group" id="tfFilters">
+        <button type="button" class="pill active" data-val="All">All</button>
+        <button type="button" class="pill" data-val="30d">30d</button>
+        <button type="button" class="pill" data-val="3m">3m</button>
+        <button type="button" class="pill" data-val="6m">6m</button>
+      </div>
+    </div>
+    <div id="problemList" class="list"></div>
+  </main>
+
+  <footer class="footer">
+    <button id="contribute" type="button" class="footer-link">GitHub</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>

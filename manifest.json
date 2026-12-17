@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "PrepTags — LeetCode Company Insights",
+  "version": "1.3",
+  "description": "See company tags, interview recency (30d/3m/6m), and frequency on LeetCode problems and explore problems by company.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://leetcode.com/problems/*",
+    "https://leetcode.com/problemset/*"
+  ],
+  "icons": {
+    "16": "resources/icon.png",
+    "48": "resources/icon.png",
+    "128": "resources/icon.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "resources/icon.png",
+    "default_title": "PrepTags — LeetCode Company Insights"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://leetcode.com/problems/*",
+        "https://leetcode.com/problemset/*"
+      ],
+      "js": ["scripts/index.js"],
+      "css": ["scripts/index.css"]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["resources/icon.png", "resources/data.json", "resources/companyData.json"],
+      "matches": ["https://leetcode.com/*"]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com"
+  }
+}

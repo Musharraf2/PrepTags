@@ -1,0 +1,249 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 380px;
+  height: 500px;
+  background-color: #181822;
+  color: #f3f4f6;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: #1e1e2b;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+.brand-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.back-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e5e7eb;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.view[hidden] {
+  display: none;
+}
+
+.search-wrap {
+  padding: 10px 12px 8px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #111118;
+  color: #fff;
+  font-size: 12px;
+  outline: none;
+}
+
+.search-input:focus {
+  border-color: #ffa116;
+}
+
+.company-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 0;
+}
+
+.company-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.random-btn {
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: none;
+  background: #ffa116;
+  color: #111827;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.random-btn:hover {
+  background: #ffb444;
+}
+
+.filters {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 12px 8px;
+}
+
+.pill-group {
+  display: flex;
+  gap: 3px;
+}
+
+.pill {
+  padding: 3px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #9ca3af;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill.active,
+.pill:hover {
+  background: rgba(255, 161, 22, 0.18);
+  border-color: rgba(255, 161, 22, 0.5);
+  color: #ffa116;
+}
+
+.list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.row-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e5e7eb;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.row-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 161, 22, 0.35);
+}
+
+.row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.row-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  font-size: 10px;
+}
+
+.count-pill {
+  color: #9ca3af;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+}
+
+.diff-easy { color: #34d399; font-weight: 600; }
+.diff-medium { color: #fbbf24; font-weight: 600; }
+.diff-hard { color: #f87171; font-weight: 600; }
+
+.tf-badge {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+  background: rgba(56, 189, 248, 0.18);
+  color: #38bdf8;
+}
+
+.freq-badge {
+  color: #9ca3af;
+}
+
+.empty {
+  text-align: center;
+  color: #9ca3af;
+  font-size: 12px;
+  padding: 24px 8px;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 8px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #14141c;
+}
+
+.footer-link {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.footer-link:hover {
+  color: #ffa116;
+}
