@@ -269,6 +269,26 @@
   gap: 8px;
 }
 
+.blc-btn-sync {
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.blc-btn-sync:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.25);
+}
+
+.blc-btn-sync:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 .blc-btn-random {
   padding: 6px 12px;
   border-radius: 7px;
@@ -385,6 +405,20 @@
 
 .blc-problem-row.blc-current-problem {
   border: 1px solid rgba(255, 161, 22, 0.45);
+}
+
+.blc-problem-name-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.blc-solved-check {
+  color: #34d399;
+  font-weight: 800;
+  font-size: 13px;
+  flex-shrink: 0;
 }
 
 .blc-problem-name {

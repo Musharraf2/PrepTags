@@ -194,7 +194,11 @@
   });
 
   async function openCompanyModal(companyName) {
-    const { companyDataMap } = await getDatasets();
+    const [{ companyDataMap }, solvedState] = await Promise.all([
+      getDatasets(),
+      globalThis.PrepTagsSync ? globalThis.PrepTagsSync.loadSolvedState() : Promise.resolve({ solvedSet: new Set() }),
+    ]);
+    let solvedSet = solvedState.solvedSet || new Set();
     const allQuestions = companyDataMap[companyName] || [];
 
     modalBackdrop.textContent = '';
@@ -220,6 +224,28 @@
     const headerActions = document.createElement('div');
     headerActions.className = 'blc-modal-actions';
 
+    const syncBtn = document.createElement('button');
+    syncBtn.type = 'button';
+    syncBtn.className = 'blc-btn-sync';
+    syncBtn.textContent = solvedSet.size > 0 ? `Synced (${solvedSet.size})` : 'Sync Solved';
+    syncBtn.title = 'Fetch your solved problems from your logged-in LeetCode account';
+    syncBtn.addEventListener('click', async () => {
+      if (!globalThis.PrepTagsSync) return;
+      syncBtn.disabled = true;
+      syncBtn.textContent = 'Syncing...';
+      try {
+        const res = await globalThis.PrepTagsSync.syncSolvedFromLeetCode();
+        solvedSet = res.solvedSet;
+        syncBtn.textContent = `Synced (${res.count})`;
+        renderList();
+      } catch (err) {
+        syncBtn.textContent = 'Sign in first';
+        syncBtn.title = err.message || 'Please sign in to leetcode.com';
+      } finally {
+        syncBtn.disabled = false;
+      }
+    });
+
     const randomBtn = document.createElement('button');
     randomBtn.type = 'button';
     randomBtn.className = 'blc-btn-random';
@@ -233,6 +259,7 @@
       modalBackdrop.style.display = 'none';
     });
 
+    headerActions.appendChild(syncBtn);
     headerActions.appendChild(randomBtn);
     headerActions.appendChild(closeBtn);
     header.appendChild(titleWrap);
@@ -252,6 +279,7 @@
 
     let selectedDiff = 'All';
     let selectedTf = 'All';
+    let selectedStatus = 'All';
 
     const diffGroup = document.createElement('div');
     diffGroup.className = 'blc-pill-group';
@@ -267,6 +295,22 @@
         renderList();
       });
       diffGroup.appendChild(btn);
+    }
+
+    const statusGroup = document.createElement('div');
+    statusGroup.className = 'blc-pill-group';
+    for (const status of ['All', 'Unsolved', 'Solved']) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `blc-filter-pill${status === 'All' ? ' active' : ''}`;
+      btn.textContent = status;
+      btn.addEventListener('click', () => {
+        selectedStatus = status;
+        for (const b of statusGroup.children) b.classList.remove('active');
+        btn.classList.add('active');
+        renderList();
+      });
+      statusGroup.appendChild(btn);
     }
 
     const tfGroup = document.createElement('div');
@@ -286,6 +330,7 @@
     }
 
     filterRow.appendChild(diffGroup);
+    filterRow.appendChild(statusGroup);
     filterRow.appendChild(tfGroup);
     controls.appendChild(searchInput);
     controls.appendChild(filterRow);
@@ -293,11 +338,20 @@
     const listEl = document.createElement('div');
     listEl.className = 'blc-modal-list';
 
+    function isSolved(item) {
+      const slug = globalThis.PrepTagsSync
+        ? globalThis.PrepTagsSync.extractSlug(item.url)
+        : '';
+      return slug ? solvedSet.has(slug) : false;
+    }
+
     function getFiltered() {
       const q = searchInput.value.trim().toLowerCase();
       return allQuestions.filter((item) => {
         if (selectedDiff !== 'All' && item.diff !== selectedDiff) return false;
         if (selectedTf !== 'All' && item.tf !== selectedTf) return false;
+        if (selectedStatus === 'Solved' && !isSolved(item)) return false;
+        if (selectedStatus === 'Unsolved' && isSolved(item)) return false;
         if (q && !item.title.toLowerCase().includes(q)) return false;
         return true;
       });
@@ -305,7 +359,11 @@
 
     function renderList() {
       const items = getFiltered();
-      countBadge.textContent = `${items.length} / ${allQuestions.length} problems`;
+      const solvedInCompany = allQuestions.filter(isSolved).length;
+      countBadge.textContent =
+        solvedSet.size > 0
+          ? `${items.length} shown • ${solvedInCompany}/${allQuestions.length} solved`
+          : `${items.length} / ${allQuestions.length} problems`;
       listEl.textContent = '';
 
       if (items.length === 0) {
@@ -325,9 +383,21 @@
         }
         row.href = item.url;
 
+        const nameWrap = document.createElement('span');
+        nameWrap.className = 'blc-problem-name-wrap';
+
+        if (isSolved(item)) {
+          const check = document.createElement('span');
+          check.className = 'blc-solved-check';
+          check.textContent = '✓';
+          check.title = 'Solved';
+          nameWrap.appendChild(check);
+        }
+
         const nameSpan = document.createElement('span');
         nameSpan.className = 'blc-problem-name';
         nameSpan.textContent = item.title;
+        nameWrap.appendChild(nameSpan);
 
         const metaWrap = document.createElement('span');
         metaWrap.className = 'blc-problem-meta';
@@ -353,7 +423,7 @@
           metaWrap.appendChild(freqBadge);
         }
 
-        row.appendChild(nameSpan);
+        row.appendChild(nameWrap);
         row.appendChild(metaWrap);
         frag.appendChild(row);
       }
@@ -361,8 +431,9 @@
     }
 
     randomBtn.addEventListener('click', () => {
-      const items = getFiltered().filter((q) => q.url !== currentBaseUrl);
-      const pool = items.length > 0 ? items : getFiltered();
+      const filtered = getFiltered().filter((q) => q.url !== currentBaseUrl);
+      const unsolved = filtered.filter((q) => !isSolved(q));
+      const pool = unsolved.length > 0 ? unsolved : filtered.length > 0 ? filtered : getFiltered();
       if (pool.length === 0) return;
       const pick = pool[Math.floor(Math.random() * pool.length)];
       window.location.href = pick.url;
@@ -539,6 +610,9 @@
   // Initial run
   updateProblemTooltip(window.location.href);
   annotateProblemsetRows();
+  if (globalThis.PrepTagsSync) {
+    globalThis.PrepTagsSync.autoSyncIfStale();
+  }
 
   // Observe SPA navigation & problemset table updates
   let debounceTimer;

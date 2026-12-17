@@ -17,7 +17,10 @@
         <div class="brand-sub" id="statusText">Loading companies...</div>
       </div>
     </div>
-    <button id="backBtn" class="back-btn" type="button" hidden>← Companies</button>
+    <div class="header-actions">
+      <button id="syncBtn" class="sync-btn" type="button" title="Sync solved problems from LeetCode">Sync</button>
+      <button id="backBtn" class="back-btn" type="button" hidden>← Companies</button>
+    </div>
   </header>
 
   <main id="companyView" class="view">
@@ -42,6 +45,11 @@
         <button type="button" class="pill" data-val="Medium">Medium</button>
         <button type="button" class="pill" data-val="Hard">Hard</button>
       </div>
+      <div class="pill-group" id="statusFilters">
+        <button type="button" class="pill active" data-val="All">All</button>
+        <button type="button" class="pill" data-val="Unsolved">Unsolved</button>
+        <button type="button" class="pill" data-val="Solved">Solved</button>
+      </div>
       <div class="pill-group" id="tfFilters">
         <button type="button" class="pill active" data-val="All">All</button>
         <button type="button" class="pill" data-val="30d">30d</button>
@@ -56,6 +64,7 @@
     <button id="contribute" type="button" class="footer-link">GitHub</button>
   </footer>
 
+  <script src="scripts/sync.js"></script>
   <script src="popup.js"></script>
 </body>
 

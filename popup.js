@@ -1,10 +1,13 @@
 let companyData = {};
 let sortedCompanies = [];
+let solvedSet = new Set();
 let activeCompany = null;
 let selectedDiff = 'All';
 let selectedTf = 'All';
+let selectedStatus = 'All';
 
 const statusText = document.getElementById('statusText');
+const syncBtn = document.getElementById('syncBtn');
 const backBtn = document.getElementById('backBtn');
 const companyView = document.getElementById('companyView');
 const problemView = document.getElementById('problemView');
@@ -15,7 +18,30 @@ const randomProblemBtn = document.getElementById('randomProblemBtn');
 const problemSearch = document.getElementById('problemSearch');
 const problemList = document.getElementById('problemList');
 const diffFilters = document.getElementById('diffFilters');
+const statusFilters = document.getElementById('statusFilters');
 const tfFilters = document.getElementById('tfFilters');
+
+function isSolved(item) {
+  const slug = globalThis.PrepTagsSync ? globalThis.PrepTagsSync.extractSlug(item.url) : '';
+  return slug ? solvedSet.has(slug) : false;
+}
+
+function updateHeaderStatus() {
+  if (activeCompany) {
+    const items = getFilteredProblems();
+    const total = (companyData[activeCompany] || []).length;
+    const solvedInComp = (companyData[activeCompany] || []).filter(isSolved).length;
+    statusText.textContent =
+      solvedSet.size > 0
+        ? `${items.length} shown • ${solvedInComp}/${total} solved`
+        : `${items.length} matching problems`;
+  } else {
+    statusText.textContent =
+      solvedSet.size > 0
+        ? `${sortedCompanies.length} companies • ${solvedSet.size} solved`
+        : `${sortedCompanies.length} companies`;
+  }
+}
 
 function renderCompanyList() {
   const query = companySearch.value.trim().toLowerCase();
@@ -63,6 +89,8 @@ function getFilteredProblems() {
   return list.filter((item) => {
     if (selectedDiff !== 'All' && item.diff !== selectedDiff) return false;
     if (selectedTf !== 'All' && item.tf !== selectedTf) return false;
+    if (selectedStatus === 'Solved' && !isSolved(item)) return false;
+    if (selectedStatus === 'Unsolved' && isSolved(item)) return false;
     if (q && !item.title.toLowerCase().includes(q)) return false;
     return true;
   });
@@ -70,7 +98,7 @@ function getFilteredProblems() {
 
 function renderProblemList() {
   const items = getFilteredProblems();
-  statusText.textContent = `${items.length} matching problems`;
+  updateHeaderStatus();
   problemList.textContent = '';
 
   if (items.length === 0) {
@@ -87,9 +115,21 @@ function renderProblemList() {
     btn.type = 'button';
     btn.className = 'row-btn';
 
+    const titleWrap = document.createElement('span');
+    titleWrap.className = 'row-title-wrap';
+
+    if (isSolved(item)) {
+      const checkEl = document.createElement('span');
+      checkEl.className = 'solved-check';
+      checkEl.textContent = '✓';
+      checkEl.title = 'Solved';
+      titleWrap.appendChild(checkEl);
+    }
+
     const titleSpan = document.createElement('span');
     titleSpan.className = 'row-title';
     titleSpan.textContent = item.title;
+    titleWrap.appendChild(titleSpan);
 
     const metaSpan = document.createElement('span');
     metaSpan.className = 'row-meta';
@@ -113,7 +153,7 @@ function renderProblemList() {
       metaSpan.appendChild(freqEl);
     }
 
-    btn.appendChild(titleSpan);
+    btn.appendChild(titleWrap);
     btn.appendChild(metaSpan);
     btn.addEventListener('click', () => {
       chrome.tabs.create({ url: item.url });
@@ -129,7 +169,9 @@ function openCompany(name) {
   problemSearch.value = '';
   selectedDiff = 'All';
   selectedTf = 'All';
+  selectedStatus = 'All';
   for (const b of diffFilters.children) b.classList.toggle('active', b.dataset.val === 'All');
+  for (const b of statusFilters.children) b.classList.toggle('active', b.dataset.val === 'All');
   for (const b of tfFilters.children) b.classList.toggle('active', b.dataset.val === 'All');
 
   companyView.hidden = true;
@@ -144,8 +186,26 @@ backBtn.addEventListener('click', () => {
   problemView.hidden = true;
   companyView.hidden = false;
   backBtn.hidden = true;
-  statusText.textContent = `${sortedCompanies.length} companies`;
+  updateHeaderStatus();
   companySearch.focus();
+});
+
+syncBtn.addEventListener('click', async () => {
+  if (!globalThis.PrepTagsSync) return;
+  syncBtn.disabled = true;
+  syncBtn.textContent = 'Syncing...';
+  try {
+    const res = await globalThis.PrepTagsSync.syncSolvedFromLeetCode();
+    solvedSet = res.solvedSet;
+    syncBtn.textContent = `Synced (${res.count})`;
+    updateHeaderStatus();
+    if (activeCompany) renderProblemList();
+  } catch (err) {
+    syncBtn.textContent = 'Sign in';
+    syncBtn.title = err.message || 'Sign in to leetcode.com in Chrome first';
+  } finally {
+    syncBtn.disabled = false;
+  }
 });
 
 companySearch.addEventListener('input', renderCompanyList);
@@ -156,6 +216,14 @@ diffFilters.addEventListener('click', (e) => {
   if (!btn) return;
   selectedDiff = btn.dataset.val;
   for (const b of diffFilters.children) b.classList.toggle('active', b === btn);
+  renderProblemList();
+});
+
+statusFilters.addEventListener('click', (e) => {
+  const btn = e.target.closest('.pill');
+  if (!btn) return;
+  selectedStatus = btn.dataset.val;
+  for (const b of statusFilters.children) b.classList.toggle('active', b === btn);
   renderProblemList();
 });
 
@@ -170,7 +238,9 @@ tfFilters.addEventListener('click', (e) => {
 randomProblemBtn.addEventListener('click', () => {
   const items = getFilteredProblems();
   if (items.length === 0) return;
-  const pick = items[Math.floor(Math.random() * items.length)];
+  const unsolved = items.filter((q) => !isSolved(q));
+  const pool = unsolved.length > 0 ? unsolved : items;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
   chrome.tabs.create({ url: pick.url });
 });
 
@@ -180,12 +250,21 @@ document.getElementById('contribute').addEventListener('click', () => {
 
 (async () => {
   try {
-    const res = await fetch(chrome.runtime.getURL('resources/companyData.json'));
+    const [res, solvedState] = await Promise.all([
+      fetch(chrome.runtime.getURL('resources/companyData.json')),
+      globalThis.PrepTagsSync
+        ? globalThis.PrepTagsSync.loadSolvedState()
+        : Promise.resolve({ solvedSet: new Set() }),
+    ]);
     companyData = await res.json();
+    solvedSet = solvedState.solvedSet || new Set();
+    if (solvedSet.size > 0) {
+      syncBtn.textContent = `Synced (${solvedSet.size})`;
+    }
     sortedCompanies = Object.keys(companyData)
       .map((name) => ({ name, count: companyData[name].length }))
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-    statusText.textContent = `${sortedCompanies.length} companies`;
+    updateHeaderStatus();
     renderCompanyList();
   } catch (err) {
     statusText.textContent = 'Failed to load data';
