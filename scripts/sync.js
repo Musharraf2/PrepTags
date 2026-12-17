@@ -75,7 +75,7 @@
     }
 
     const solvedSlugs = new Set();
-    const limit = 1000;
+    const limit = 100;
     let skip = 0;
     let total = Infinity;
 
@@ -87,13 +87,12 @@
         filters: { status: 'AC' },
       });
       const block = listData?.problemsetQuestionList;
-      if (!block || !Array.isArray(block.questions)) break;
+      if (!block || !Array.isArray(block.questions) || block.questions.length === 0) break;
       total = typeof block.total === 'number' ? block.total : 0;
       for (const q of block.questions) {
         if (q?.titleSlug) solvedSlugs.add(q.titleSlug.toLowerCase());
       }
-      if (block.questions.length < limit) break;
-      skip += limit;
+      skip += block.questions.length;
     }
 
     const slugsArray = Array.from(solvedSlugs);
